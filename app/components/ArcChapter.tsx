@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowRight } from "@phosphor-icons/react";
+import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
-import type { Project } from "../data/projects";
+import { projectLinks, type Project } from "../data/projects";
 import { useMotionTokens } from "../hooks/useMotionTokens";
 import { EvidenceVisual } from "./EvidenceVisual";
 import { TiltCard } from "./Interactive";
@@ -15,6 +15,31 @@ const HANDOFF_KIND: Record<string, string> = {
   method: "Method transferred, code did not",
   question: "Question handed forward",
 };
+
+/**
+ * The site's central claim is that every number is checkable, so each project
+ * ends with where to check it: the code, the write-up, the verify script, and
+ * the run's own figure where one exists. Without these the claim was an
+ * invitation with no address.
+ */
+export function ProjectLinks({ slug, title }: { slug: Project["slug"]; title: string }) {
+  const links = projectLinks(slug);
+  return (
+    <nav aria-label={`${title}: code and write-up`} className="project-links">
+      {[
+        ["Code", links.code],
+        ["Write-up", links.writeup],
+        ["verify.py", links.verify],
+        ...(links.figure ? [[`Figure: ${links.figure.label}`, links.figure.href]] : []),
+      ].map(([label, href]) => (
+        <a href={href} key={label} rel="noreferrer" target="_blank">
+          <span>{label}</span>
+          <ArrowUpRight aria-hidden="true" size={13} weight="bold" />
+        </a>
+      ))}
+    </nav>
+  );
+}
 
 export function ArcChapter({ project }: { project: Project }) {
   const ref = useRef<HTMLElement>(null);
@@ -72,6 +97,10 @@ export function ArcChapter({ project }: { project: Project }) {
                 <li key={item}>{item}</li>
               ))}
             </ul>
+          </Reveal>
+
+          <Reveal kind="sm">
+            <ProjectLinks slug={project.slug} title={project.title} />
           </Reveal>
         </div>
 

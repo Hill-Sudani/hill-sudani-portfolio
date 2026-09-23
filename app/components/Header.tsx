@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, List, X } from "@phosphor-icons/react";
+import { ArrowUpRight, List, X } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { useEffect, useState } from "react";
 import { useMotionTokens } from "../hooks/useMotionTokens";
@@ -58,9 +58,14 @@ export function Header() {
         </nav>
 
         <div className="nav-controls">
-          <a className="header-resume" download href={siteConfig.resumeHref}>
+          <a
+            className="header-resume"
+            href={siteConfig.resumeHref}
+            rel="noreferrer"
+            target="_blank"
+          >
             <span>Resume</span>
-            <ArrowDown aria-hidden="true" size={13} weight="bold" />
+            <ArrowUpRight aria-hidden="true" size={13} weight="bold" />
           </a>
           <button
             aria-controls="mobile-navigation"
@@ -95,7 +100,12 @@ export function Header() {
                 {item.label}
               </a>
             ))}
-            <a download href={siteConfig.resumeHref} onClick={() => setOpen(false)}>
+            <a
+                href={siteConfig.resumeHref}
+                onClick={() => setOpen(false)}
+                rel="noreferrer"
+                target="_blank"
+              >
               Resume
             </a>
           </motion.nav>

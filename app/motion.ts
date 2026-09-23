@@ -73,6 +73,15 @@ export const travel = {
   xl: 120,
 } as const;
 
+/** Mirrors the max-width: 767px block in tokens.css — shorter travel on phones. */
+export const travelMobile = {
+  xs: 8,
+  sm: 16,
+  md: 16,
+  lg: 32,
+  xl: 56,
+} as const;
+
 /* --- 4.2 Springs. Three configs. That is the entire set. -----------------
    Springs are for what the USER DRIVES (pointer, scroll, drag).
    Durations are for what PLAYS ON A TRIGGER. Never mix the two.           */

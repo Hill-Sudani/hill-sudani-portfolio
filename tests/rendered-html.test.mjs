@@ -70,8 +70,10 @@ test("states the handoffs that make the arc one line of work", async () => {
   assert.match(html, /Shared code/);
   assert.match(html, /Method transferred, code did not/);
   assert.match(html, /Question handed forward/);
-  // stat-arb is framed as outside the arc rather than folded into it.
-  assert.match(html, /Outside the arc/);
+  // stat-arb is framed as its own discipline and kept separate from the arc,
+  // rather than folded into it — or apologised for to the quant readers it is for.
+  assert.match(html, /Quantitative research/);
+  assert.match(html, /Separate from the arc/);
 });
 
 test("every displayed metric matches its artifact", async () => {
@@ -179,10 +181,11 @@ test("keeps colour in tokens and accents in one family", async () => {
     );
   }
 
-  // Components consume tokens. Only two literal colours may remain in the
-  // stylesheet — the grain tint and the translucent scrolled header — because
-  // both need an alpha channel over an unknown backdrop.
-  const allowed = new Set(["rgba(234, 229, 221, 0.028)", "rgba(14, 12, 9, 0.88)"]);
+  // Components consume tokens. Only one literal colour may remain in the
+  // stylesheet — the grain tint, a one-off texture value with no semantic
+  // role for a token to name. The scrolled header used to be the second; it is
+  // now --surface-header.
+  const allowed = new Set(["rgba(234, 229, 221, 0.028)"]);
   // Comments are stripped first: this rule is about what the stylesheet
   // DECLARES, and a comment recording a measured contrast ratio is
   // documentation, not a hardcoded colour. Without this, writing down why a
@@ -627,4 +630,125 @@ test("the wordmark's accessible name contains its visible text", async () => {
   assert.doesNotMatch(wordmark[0], /aria-label/);
   assert.match(wordmark[0], /HS/);
   assert.match(wordmark[0], /sr-only/, "the expansion must remain available to AT");
+});
+
+/* ========================================================================== */
+/* Typography                                                                 */
+/* ========================================================================== */
+
+/**
+ * The site shipped for weeks without its typeface. The stylesheet named the
+ * family "Geist"; next/font registers it under a generated name reachable only
+ * through --font-geist-sans. Nothing errored — every browser silently fell back
+ * to Segoe UI, SF Pro or Arial. Only the rendered pixels showed it.
+ */
+test("the typeface is wired through next/font, not named literally", async () => {
+  const layout = await read("app/layout.tsx");
+  const css = (await read("app/globals.css")).replace(/\/\*[\s\S]*?\*\//g, "");
+  const tokens = await read("app/tokens.css");
+
+  assert.match(layout, /GeistSans\.variable/, "html must carry the Geist variable class");
+  assert.match(layout, /GeistMono\.variable/);
+  assert.match(tokens, /--font-sans:\s*var\(--font-geist-sans\)/);
+  assert.match(tokens, /--font-mono:\s*var\(--font-geist-mono\)/);
+
+  const literal = [...css.matchAll(/font-family:\s*([^;]+);/g)]
+    .map((m) => m[1].trim())
+    .filter((v) => !/^var\(--font-(sans|mono)\)$/.test(v));
+  assert.deepEqual(literal, [], `font-family must go through tokens: ${literal}`);
+  assert.doesNotMatch(css, /["']Geist( Mono)?["']/, "a literal Geist family name matches nothing");
+
+  // The generated @font-face must actually be referenced by the page.
+  const html = await page();
+  assert.match(html, /class="[^"]*__variable/, "next/font variable class missing from <html>");
+});
+
+/* ========================================================================== */
+/* Where to check it                                                          */
+/* ========================================================================== */
+
+test("every project links to its code, write-up and verify script", async () => {
+  const html = await page();
+  for (const slug of [
+    "nn-from-scratch",
+    "cuda-matmul",
+    "induction-heads",
+    "qlora-finetuning",
+    "stat-arb-kalman",
+  ]) {
+    const repo = `https://github.com/Hill-Sudani/${slug}`;
+    assert.ok(html.includes(`href="${repo}"`), `${slug}: no link to the code`);
+    assert.ok(
+      html.includes(`href="${repo}/blob/main/ARCHITECTURE.md"`),
+      `${slug}: no link to the write-up`,
+    );
+    assert.ok(
+      html.includes(`href="${repo}/blob/main/scripts/verify.py"`),
+      `${slug}: no link to verify.py`,
+    );
+  }
+});
+
+/* ========================================================================== */
+/* The resume agrees with the artifacts                                       */
+/* ========================================================================== */
+
+/**
+ * The resume lived outside every check the site had, and drifted: it said 11%
+ * where the artifact says 10.4%, credited a permutation test with rejecting a
+ * strategy that passed it, compared four ablated heads against one control
+ * head, and claimed model scales that were never run. Each of those is pinned
+ * here so it cannot come back.
+ */
+test("the resume agrees with the artifacts", async () => {
+  const { createHash } = await import("node:crypto");
+  const tex = await read("resume/Hill_Sudani_Resume.tex");
+  const body = tex.replace(/^\s*%.*$/gm, ""); // comments explain changes; claims live in the body
+
+  // Numbers that must appear exactly as the artifacts give them.
+  for (const value of [
+    "99.98", "25.62", "0.09", "74.54", "33.08", "34.17",   // induction-heads
+    "14.4", "6.04", "11,256",                               // cuda-matmul
+    "36,864", "0.03", "12.74", "15.53", "5,766", "0.931", "0.964", // qlora
+    "0.012", "10.4", "-0.97", "+1.09",                      // stat-arb
+  ]) {
+    assert.ok(body.includes(value), `resume is missing the measured value ${value}`);
+  }
+
+  // Claims the artifacts contradict.
+  for (const [pattern, why] of [
+    [/11\%/, "deflated Sharpe is 10.4%, not 11%"],
+    [/\b6x\b/i, "the slowdown is 6.04x"],
+    [/0\.66-point/, "compares four induction heads with one control head; matched is 34.17 vs 33.08"],
+    [/7B|four model scales/i, "only GPT-2 small and medium were run"],
+    [/test suite/i, "qlora-finetuning ships no test suite"],
+    [/PageSpeed/, "the 99 PageSpeed score does not reproduce"],
+    [/permutation[^.]*correctly rejected/i, "the permutation test passed (p = 0.012)"],
+  ]) {
+    assert.doesNotMatch(body, pattern, why);
+  }
+
+  // A printed URL must be the URL the link goes to — people type these.
+  for (const [, href, text] of body.matchAll(/\href\{https?:\/\/(?:www\.)?([^}]+?)\/?\}\{([^}]+)\}/g)) {
+    if (href.startsWith("mailto")) continue;
+    assert.equal(text, href.replace(/\/$/, ""), `printed "${text}" but links to ${href}`);
+  }
+  assert.match(body, /hill-sudani\.vercel\.app/, "the resume must point at the portfolio");
+
+  // Roles on the site match roles on the resume.
+  const site = await read("app/data/site.ts");
+  for (const [title, from, to] of [
+    ["Software Developer (Contract)", "April 2025", "June 2025"],
+    ["Mathematics Tutor", "May 2026", "Present"],
+  ]) {
+    assert.ok(body.includes(title) && site.includes(title), `${title} missing on one side`);
+    assert.ok(body.includes(from) && body.includes(to), `${title}: resume dates changed`);
+    assert.ok(site.includes(`${from} – ${to}`), `${title}: site dates disagree with resume`);
+  }
+
+  // The PDF the site serves was built from THIS source, not an older one.
+  const normalized = tex.replace(/\r\n/g, "\n");
+  const hash = createHash("sha256").update(normalized).digest("hex");
+  const built = (await read("resume/built-from.sha256")).trim();
+  assert.equal(built, hash, "public/Hill-Sudani-Resume.pdf is stale — run `npm run resume`");
 });

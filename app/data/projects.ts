@@ -47,6 +47,49 @@ export type Project = {
 };
 
 /* ---------------------------------------------------------------------------
+   WHERE TO CHECK IT. Every project repo is public and shares one layout, so the
+   links are derived rather than typed five times. Each target was confirmed to
+   exist on the default branch; the rendered-HTML test pins the pattern.
+   ------------------------------------------------------------------------ */
+
+const GITHUB = "https://github.com/Hill-Sudani";
+
+/**
+ * The one figure per project that carries its result, straight from the run.
+ * Linked rather than embedded: they are white-background matplotlib plots, and
+ * inline on this page they would read as pasted in. nn-from-scratch has none —
+ * its chapter draws the measured loss natively instead.
+ */
+const FIGURES: Partial<Record<Project["slug"], { path: string; label: string }>> = {
+  "cuda-matmul": { path: "results/roofline.png", label: "Roofline" },
+  "induction-heads": {
+    path: "artifacts/plots/two_layer_all_heads_attention.png",
+    label: "Attention heads",
+  },
+  "qlora-finetuning": {
+    path: "results/part1/induction_probe_random.png",
+    label: "Induction probe",
+  },
+  "stat-arb-kalman": {
+    path: "artifacts/figures/permutation_nulls.png",
+    label: "Permutation nulls",
+  },
+};
+
+export function projectLinks(slug: Project["slug"]) {
+  const repo = `${GITHUB}/${slug}`;
+  const figure = FIGURES[slug];
+  return {
+    code: repo,
+    writeup: `${repo}/blob/main/ARCHITECTURE.md`,
+    verify: `${repo}/blob/main/scripts/verify.py`,
+    figure: figure
+      ? { href: `${repo}/blob/main/${figure.path}`, label: figure.label }
+      : null,
+  };
+}
+
+/* ---------------------------------------------------------------------------
    THE ARC — four projects, one continuous line of work, in the order they
    were built. Each entry states what it passed to the next.
    ------------------------------------------------------------------------ */

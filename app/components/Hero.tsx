@@ -89,10 +89,14 @@ export function Hero() {
           className="hero-copy"
           style={reduced ? undefined : { y: copyY, opacity: copyOpacity }}
         >
+          {/* The recruiter's first filter, stated plainly. "CS 2028" read like a
+              course code; degree, graduation date and GPA are what gets checked. */}
           <motion.p className="hero-eyebrow" {...entrance(beats.role, travel.sm)}>
             <span>Arizona State University</span>
             <span aria-hidden="true" className="dot" />
-            <span>CS 2028</span>
+            <span>B.S. Computer Science, May 2028</span>
+            <span aria-hidden="true" className="dot" />
+            <span>GPA 3.83</span>
           </motion.p>
 
           <h1 className="hero-title" id="hero-title">
@@ -109,14 +113,21 @@ export function Hero() {
 
           <motion.p className="hero-role" {...entrance(beats.role, travel.sm)}>
             <span className="hero-rule" aria-hidden="true" />
-            ML systems <span aria-hidden="true">/</span> quant research{" "}
-            <span aria-hidden="true">/</span> performance engineering
+            {/* Each separator is glued to the item before it, so a wrap can never
+                strand a lone "/" at the end of a line, as it did on phones. */}
+            <span className="hero-role-item">
+              ML systems <span aria-hidden="true">/</span>
+            </span>
+            <span className="hero-role-item">
+              quant research <span aria-hidden="true">/</span>
+            </span>
+            <span className="hero-role-item">performance engineering</span>
           </motion.p>
 
           <motion.p className="hero-tagline" {...entrance(beats.role + 0.1, travel.sm)}>
-            Four projects, one line of work — from a hand-derived gradient to a
-            circuit inside a pretrained model. The negative results are the
-            load-bearing ones.
+            I build ML and quantitative research systems, then test them hard
+            enough to find out when they don&rsquo;t work. The negative results
+            are the load-bearing ones.
           </motion.p>
 
           <motion.div className="hero-actions" {...entrance(beats.cta, travel.sm)}>
@@ -128,6 +139,19 @@ export function Hero() {
               Available Summer 2027
             </a>
           </motion.div>
+
+          {/* Three audiences read this page for different evidence. One line
+              sends each straight to theirs instead of through all five. */}
+          <motion.nav
+            aria-label="Jump to evidence by role"
+            className="hero-lanes"
+            {...entrance(beats.cta + 0.08, travel.sm)}
+          >
+            <span className="hero-lanes-label">Jump to</span>
+            <a href="#induction-heads">ML research</a>
+            <a href="#stat-arb-kalman">Quant research</a>
+            <a href="#cuda-matmul">GPU systems</a>
+          </motion.nav>
         </motion.div>
 
         <motion.div

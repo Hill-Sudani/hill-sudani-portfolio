@@ -1,6 +1,7 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
-import "geist/font/sans";
-import "geist/font/mono";
+import { GeistMono } from "geist/font/mono";
+import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 import { siteUrl } from "./site-url";
 
@@ -41,14 +42,62 @@ export const metadata: Metadata = {
   },
 };
 
+/**
+ * Structured data, so a search for the name resolves to one person with one
+ * school and these profiles, rather than to whichever page a crawler guesses.
+ * Only facts the page itself states — nothing here is for search engines alone.
+ */
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Hill Sudani",
+  url: siteUrl,
+  image: `${siteUrl}/og.png`,
+  email: "mailto:hsudani@asu.edu",
+  jobTitle: "Computer Science student",
+  description,
+  alumniOf: {
+    "@type": "CollegeOrUniversity",
+    name: "Arizona State University",
+  },
+  knowsAbout: [
+    "Machine learning systems",
+    "Mechanistic interpretability",
+    "Quantitative research",
+    "GPU performance engineering",
+  ],
+  sameAs: [
+    "https://github.com/Hill-Sudani",
+    "https://www.linkedin.com/in/hill-sudani-07614038a/",
+  ],
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
-      <body suppressHydrationWarning>{children}</body>
+    <html
+      className={`${GeistSans.variable} ${GeistMono.variable}`}
+      data-theme="dark"
+      lang="en"
+      suppressHydrationWarning
+    >
+      <body suppressHydrationWarning>
+        <script
+          // JSON.stringify output contains no "</script>" from these literals.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+          type="application/ld+json"
+        />
+        {children}
+        {/* Cookieless page views. Opt-in: /_vercel/insights/script.js only
+            exists once Web Analytics is enabled in the Vercel dashboard, and
+            until then every visit logged a 404 to the console — which also
+            cost the site its Lighthouse best-practices score. Turn it on
+            there, then set NEXT_PUBLIC_ANALYTICS=on for the project. */}
+        {process.env.NEXT_PUBLIC_ANALYTICS === "on" && <Analytics />}
+      </body>
     </html>
   );
 }

@@ -64,8 +64,11 @@ export function ArcIntro() {
       const trigger = ScrollTrigger.create({
         trigger: section,
         start: "top top",
-        // Scene length declared in viewport heights, capped at 400vh (§4.6).
-        end: `+=${LINES.length * 70}%`,
+        // Scene length in viewport heights, capped at 400vh (§4.6). Was 70% per
+        // line — 2.8 screens of scrolling to read one sentence, the longest
+        // stretch on the page with the least new information. 35% per line
+        // still steps each clause in on its own.
+        end: `+=${LINES.length * 35}%`,
         pin: stage,
         pinSpacing: true,
         anticipatePin: 1,

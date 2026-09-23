@@ -7,11 +7,26 @@
 :root {
   color-scheme: dark;
 
+  /* --- 0. Typefaces --------------------------------------------------------
+     next/font serves Geist under a generated family name and exposes it ONLY
+     through these variables (set on <html> in layout.tsx). Naming the family
+     literally — font-family: "Geist" — matches nothing, so every browser fell
+     back to its system UI face: Segoe UI on Windows, SF Pro on macOS, and
+     Arial wherever the stack omitted system-ui. The site shipped that way
+     until the rendered pixels were checked. The variables also carry
+     next/font's metric-matched fallback, so the swap cannot shift layout. */
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
   /* --- 1.1 Surfaces ------------------------------------------------------
      Palette "Archive". Built in oklch, not picked by eye: the base carries a
      deliberate warm tint (chroma ~0.008 at hue 75) rather than sitting on a
      neutral grey, which is most of what separates this from default dark mode. */
   --surface-void: #0e0c09;
+  /* The scrolled header. Near-opaque on purpose: at 0.88 the section headings
+     sliding beneath it stayed legible through the nav links, and backdrop blur
+     is not guaranteed to render, so opacity has to do the work on its own. */
+  --surface-header: rgba(14, 12, 9, 0.96);
   --surface-raised: #1a1713;
   --surface-overlay: #23201a;
   --surface-inset: #080604;
@@ -141,6 +156,10 @@
 /* --- 4.9 Mobile motion design — a different design, not a smaller one ---- */
 @media (max-width: 767px) {
   :root {
+    /* Section breathing room scales down with the screen. At 12vh a phone got
+       ~100px above and below every section — about 1,600px of the page. */
+    --section-pad-y: var(--space-8);
+
     --travel-md: 16px;
     --travel-lg: 32px;
     --travel-xl: 56px;

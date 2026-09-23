@@ -16,7 +16,7 @@ const LINES = ["Build it.", "Measure it.", "Try to break it.", "Report what surv
  */
 export function Thesis() {
   const ref = useRef<HTMLElement>(null);
-  const { reduced } = useMotionTokens();
+  const { reduced, travel } = useMotionTokens();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start end", "end start"],
@@ -34,6 +34,7 @@ export function Thesis() {
               line={line}
               progress={scrollYProgress}
               reduced={reduced}
+              travel={travel.md}
             />
           ))}
         </h2>
@@ -51,11 +52,13 @@ function ThesisLine({
   line,
   progress,
   reduced,
+  travel,
 }: {
   index: number;
   line: string;
   progress: MotionValue<number>;
   reduced: boolean;
+  travel: number;
 }) {
   const start = 0.1 + index * 0.14;
   const focus = start + 0.12;
@@ -67,7 +70,9 @@ function ThesisLine({
   // dimmed, but it is never below the legibility floor, including on the
   // frames where it is still moving.
   const opacity = useTransform(progress, [start, focus, end], [0.4, 1, 0.4]);
-  const y = useTransform(progress, [start, focus], [32, 0]);
+  // --travel-md from the token set (32px desktop, 16px mobile, 0 reduced), not
+  // a literal: the stylesheet reserves exactly this much room below the title.
+  const y = useTransform(progress, [start, focus], [travel, 0]);
 
   return (
     <span className="thesis-line">

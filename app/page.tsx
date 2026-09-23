@@ -1,5 +1,5 @@
-import { ArrowRight, ArrowUpRight, ArrowDown } from "@phosphor-icons/react/dist/ssr";
-import { ArcChapter } from "./components/ArcChapter";
+import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
+import { ArcChapter, ProjectLinks } from "./components/ArcChapter";
 import { ArcIntro } from "./components/ArcIntro";
 import { ArcSpine } from "./components/ArcSpine";
 import { Cursor } from "./components/Interactive";
@@ -12,8 +12,8 @@ import { Reveal, RevealGroup } from "./components/Reveal";
 import { ScrollProgress } from "./components/ScrollProgress";
 import { SmoothScroll } from "./components/SmoothScroll";
 import { Thesis } from "./components/Thesis";
-import { arcProjects, standaloneProject } from "./data/projects";
-import { siteConfig, skillGroups } from "./data/site";
+import { arcProjects, projectLinks, standaloneProject } from "./data/projects";
+import { experience, siteConfig, skillGroups, verifyChecks } from "./data/site";
 
 export default function Home() {
   return (
@@ -54,18 +54,20 @@ export default function Home() {
             <RevealGroup className="standalone-head" childCount={4}>
               <Reveal kind="sm" className="standalone-eyebrow">
                 <span className="standalone-rule" aria-hidden="true" />
-                <span>Outside the arc</span>
+                <span>Quantitative research</span>
+                <span aria-hidden="true" className="dot" />
+                <span>Separate from the arc</span>
               </Reveal>
               <Reveal kind="display" as="h2" className="standalone-title">
                 <span id="standalone-title">{standaloneProject.title}</span>
               </Reveal>
               <Reveal className="standalone-why">
                 <p>
-                  This one is deliberately not part of the interpretability line,
-                  and forcing it in would misrepresent it. It belongs here for a
-                  different reason: it demonstrates statistical honesty under
-                  adversarial conditions. It answers a different interview
-                  question — <em>can you tell when your own result is not real?</em>
+                  The arc asks what happens inside a model. This project asks the
+                  question a trading desk asks first: <em>is the edge real?</em> It
+                  builds the strategy properly — cointegration screening, a
+                  Kalman-filtered hedge ratio, walk-forward validation with
+                  realistic costs — and then does everything it can to kill it.
                 </p>
               </Reveal>
               <Reveal className="standalone-question">
@@ -85,6 +87,7 @@ export default function Home() {
                     <li key={item}>{item}</li>
                   ))}
                 </ul>
+                <ProjectLinks slug={standaloneProject.slug} title={standaloneProject.title} />
               </Reveal>
               <Reveal className="standalone-visual" data-cursor="media">
                 <EvidenceVisual slug={standaloneProject.slug} />
@@ -94,7 +97,7 @@ export default function Home() {
         </section>
 
         <section aria-labelledby="verify-title" className="verify section">
-          <RevealGroup className="shell verify-inner" childCount={3}>
+          <RevealGroup className="shell verify-inner" childCount={4}>
             <Reveal kind="sm" className="verify-eyebrow">
               <span className="standalone-rule" aria-hidden="true" />
               <span>Checking any of this yourself</span>
@@ -116,9 +119,23 @@ export default function Home() {
                 training-loss history — the scripts say so explicitly and pin the
                 artifact by hash instead of pretending to verify it.
               </p>
-              <pre className="verify-code">
-                <code>python induction-heads/scripts/verify.py</code>
-              </pre>
+            </Reveal>
+            <Reveal className="verify-list-wrap">
+              <ul className="verify-list">
+                {verifyChecks.map((check) => (
+                  <li key={check.slug}>
+                    <a
+                      href={projectLinks(check.slug).verify}
+                      rel="noreferrer"
+                      target="_blank"
+                    >
+                      <code>{check.slug}/scripts/verify.py</code>
+                      <ArrowUpRight aria-hidden="true" size={14} weight="bold" />
+                    </a>
+                    <p>{check.does}</p>
+                  </li>
+                ))}
+              </ul>
             </Reveal>
           </RevealGroup>
         </section>
@@ -131,46 +148,53 @@ export default function Home() {
           <RevealGroup className="shell experience-inner" childCount={4}>
             <Reveal kind="sm" className="experience-eyebrow">
               <span className="standalone-rule" aria-hidden="true" />
-              <span>Production experience</span>
+              <span>Experience</span>
             </Reveal>
             <Reveal kind="display" as="h2">
-              <span id="experience-title">
-                Research rigor, production consequences.
-              </span>
+              <span id="experience-title">Work with a user on the other end.</span>
             </Reveal>
-            <Reveal className="experience-copy">
-              <p>
-                For Shreedhar Group I shipped a fast public website and built the
-                internal automation path behind every new lead.
-              </p>
-              <a
-                className="inline-link"
-                href="https://shreedhargroup.vercel.app"
-                rel="noreferrer"
-                target="_blank"
-              >
-                Visit production site
-                <ArrowUpRight aria-hidden="true" size={16} weight="bold" />
-              </a>
-            </Reveal>
-            <Reveal className="experience-system">
-              <div className="system-score">
-                <strong>99</strong>
-                <span>Google PageSpeed</span>
-              </div>
-              <div className="system-flow" aria-label="Lead automation flow">
-                <span>Contact form</span>
-                <ArrowRight aria-hidden="true" size={14} weight="bold" />
-                <span>CRM</span>
-                <ArrowRight aria-hidden="true" size={14} weight="bold" />
-                <span>WhatsApp</span>
-              </div>
-              <div className="system-foundation">
-                <span>N8N on Oracle Cloud</span>
-                <span>Vercel rate limiting</span>
-                <span>Claude qualification</span>
-              </div>
-            </Reveal>
+            {experience.map((role) => (
+              <Reveal className="role" key={role.org}>
+                <div className="role-head">
+                  <h3>
+                    {role.title} <span className="role-org">· {role.org}</span>
+                  </h3>
+                  <span className="role-when">{role.when}</span>
+                </div>
+                <ul className="role-points">
+                  {role.points.map((point) => (
+                    <li key={point}>{point}</li>
+                  ))}
+                </ul>
+                {role.system && (
+                  <div className="experience-system">
+                    <div className="system-score">
+                      <strong>{role.system.score}</strong>
+                      <span>{role.system.scoreLabel}</span>
+                    </div>
+                    <div className="system-flow" aria-label="Lead automation flow">
+                      {role.system.flow.map((step, i) => (
+                        <span className="system-step" key={step}>
+                          {i > 0 && (
+                            <ArrowRight aria-hidden="true" size={14} weight="bold" />
+                          )}
+                          <span>{step}</span>
+                        </span>
+                      ))}
+                    </div>
+                    <a
+                      className="inline-link"
+                      href={role.system.href}
+                      rel="noreferrer"
+                      target="_blank"
+                    >
+                      Visit production site
+                      <ArrowUpRight aria-hidden="true" size={16} weight="bold" />
+                    </a>
+                  </div>
+                )}
+              </Reveal>
+            ))}
           </RevealGroup>
         </section>
 
@@ -189,8 +213,9 @@ export default function Home() {
               <Reveal className="about-copy">
                 <p>
                   Computer science at Arizona State University, graduating May
-                  2028 with a 3.83 GPA. My focus is ML systems, quantitative
-                  research, and performance engineering.
+                  2028 with a 3.83 GPA and Dean&rsquo;s List every semester. My
+                  focus is ML systems, quantitative research, and performance
+                  engineering.
                 </p>
               </Reveal>
             </RevealGroup>
@@ -268,9 +293,9 @@ export default function Home() {
                     <ArrowUpRight aria-hidden="true" size={16} weight="bold" />
                   </a>
                 ))}
-              <a download href={siteConfig.resumeHref}>
-                <span>Resume</span>
-                <ArrowDown aria-hidden="true" size={16} weight="bold" />
+              <a href={siteConfig.resumeHref} rel="noreferrer" target="_blank">
+                <span>Resume (PDF)</span>
+                <ArrowUpRight aria-hidden="true" size={16} weight="bold" />
               </a>
             </Reveal>
           </RevealGroup>

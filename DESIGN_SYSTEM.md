@@ -52,6 +52,7 @@ not estimated: WCAG 2.1 contrast against the stated surface.
 | `--surface-raised` | `#1A1713` | Panels, project chapters, evidence cards. |
 | `--surface-overlay` | `#23201A` | Hover surface, popovers, nav sheet. |
 | `--surface-inset` | `#080604` | Wells, code blocks, chart plot areas. |
+| `--surface-header` | `rgba(14,12,9,0.96)` | The scrolled header. Near-opaque: at 0.88 the headings beneath stayed legible through the nav, and backdrop blur is not guaranteed to render. |
 
 The base is deliberately **tinted warm** (oklch chroma ~0.008 at hue 75) rather
 than sitting on a neutral grey. That tint is doing more work than it looks like:
@@ -136,6 +137,14 @@ Geist and Geist Mono — already in the project. Geist is a neutral grotesk that
 holds at 200px and stays legible at 11px, so it can carry this display range
 without a second family. Geist Mono carries all evidence.
 
+**Wiring (enforced by test).** Families are reached only through
+`--font-sans` and `--font-mono`, which resolve to next/font's
+`--font-geist-sans` / `--font-geist-mono`. Never name the family literally:
+next/font registers it under a generated name, so `font-family: "Geist"`
+matches nothing and every browser silently falls back — Segoe UI on Windows,
+SF Pro on macOS, Arial where the stack omits `system-ui`. The site shipped that
+way until the rendered pixels were checked.
+
 **The split is semantic:** sans = argument, mono = measurement. A number that
 came out of an artifact is always mono. A number used rhetorically is not.
 
@@ -205,7 +214,7 @@ Long lines are the fastest way to make a dense site feel unreadable.
 Section rhythm:
 
 ```css
---section-pad-y: clamp(var(--space-9), 12vh, var(--space-11));
+--section-pad-y: clamp(var(--space-9), 12vh, var(--space-11)); /* var(--space-8) under 768px */
 --shell-width:   min(100% - var(--space-6), 1440px);
 --shell-narrow:  min(100% - var(--space-6), 1040px);
 ```
@@ -452,7 +461,9 @@ Mobile is a different motion design, not the desktop one scaled down.
 | Parallax | ±15% | ±7% |
 | Pointer effects | Magnetic buttons, card tilt, custom cursor | None — replaced by press states (`scale 0.97`, `--dur-2`, `--ease-micro`) |
 | Particle hero | Full count, pointer-reactive | ~40% particle count, no pointer reaction, converge once then idle |
-| Reveal travel | `--travel-md` (32px) | `--travel-sm` (16px) |
+| Reveal travel | `--travel-md` (32px) | `--travel-md` resolves to 16px (mirrored in JS as `travelMobile`, resolved in `useMotionTokens`) |
+| Arc intro | Pinned, 35% of a viewport per line | Unpinned, sized to content |
+| Verify scripts | Five-column grid | Swipeable row, next card peeking |
 | Overture | 5 beats, ~1.6s | 3 beats, ~1.0s (ignite → converge → name and CTA together) |
 
 The mobile guiding idea: **thumb-scroll momentum is the input device.** Motion

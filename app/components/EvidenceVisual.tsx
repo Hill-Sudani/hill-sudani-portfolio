@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import type { Project } from "../data/projects";
+import { mnistTrainingLoss, type Project } from "../data/projects";
 import { useMotionTokens } from "../hooks/useMotionTokens";
 
 /**
@@ -59,34 +59,74 @@ function Frame({
   );
 }
 
-/* --- 1. nn-from-scratch: layer widths + verification ---------------------- */
+/* --- 1. nn-from-scratch: the measured training run ------------------------ */
 
-const LAYERS = [
-  { size: 784, nodes: 8, name: "Input" },
-  { size: 128, nodes: 6, name: "Hidden" },
-  { size: 64, nodes: 5, name: "Hidden" },
-  { size: 10, nodes: 4, name: "Output" },
-];
+/**
+ * The run itself, not an illustration of a network. The previous visual was
+ * dot columns standing for layer widths — decorative, and the weakest panel on
+ * the page. This draws the ten measured epochs of training_history.loss, the
+ * same artifact the load overture replays.
+ */
+const LW = 300;
+const LH = 120;
+const PAD_X = 6;
+const PAD_Y = 10;
+const LOSS_MAX = 0.62;
+const LOSS_MIN = 0.06;
+
+const lossPoints = mnistTrainingLoss.map((loss, i) => ({
+  x: PAD_X + (i / (mnistTrainingLoss.length - 1)) * (LW - 2 * PAD_X),
+  // SVG y grows downward: the highest loss must get the smallest y.
+  y: PAD_Y + ((LOSS_MAX - loss) / (LOSS_MAX - LOSS_MIN)) * (LH - 2 * PAD_Y),
+}));
+const lossPath = `M${lossPoints.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" L")}`;
+const first = mnistTrainingLoss[0];
+const last = mnistTrainingLoss[mnistTrainingLoss.length - 1];
 
 function NetworkVisual() {
   const v = useBarVariants();
+  const t = useMotionTokens();
   return (
-    <Frame left="Manual backpropagation" right="NumPy only">
-      <div className="network">
-        {LAYERS.map((layer, i) => (
-          <div className="network-layer" key={layer.name + layer.size}>
-            <motion.div className="network-nodes" variants={v.fade(i * 0.06)}>
-              {Array.from({ length: layer.nodes }, (_, n) => (
-                <span key={n} />
-              ))}
-            </motion.div>
-            <strong>{layer.size}</strong>
-            <small>{layer.name}</small>
-          </div>
+    <Frame left="Training loss, measured" right="NumPy only">
+      <svg
+        aria-label={`Training loss falling from ${first.toFixed(4)} at epoch 1 to ${last.toFixed(4)} at epoch 10`}
+        className="loss-chart"
+        role="img"
+        viewBox={`0 0 ${LW} ${LH}`}
+      >
+        <line className="loss-axis" x1="0" x2={LW} y1={LH} y2={LH} />
+        <motion.path
+          className="loss-line"
+          d={lossPath}
+          variants={{
+            hidden: { pathLength: 0 },
+            visible: {
+              pathLength: 1,
+              transition: { duration: t.dur.scene, ease: t.ease.out, delay: 0.05 },
+            },
+          }}
+        />
+        {lossPoints.map((p, i) => (
+          <motion.circle
+            className="loss-dot"
+            cx={p.x}
+            cy={p.y}
+            key={i}
+            r={i === lossPoints.length - 1 ? 3.5 : 2}
+            variants={v.fade(0.1 + i * 0.05)}
+          />
         ))}
+      </svg>
+      <div className="loss-scale">
+        <span>
+          Epoch 1 <b>{first.toFixed(4)}</b>
+        </span>
+        <span>
+          Epoch 10 <b>{last.toFixed(4)}</b>
+        </span>
       </div>
       <motion.p className="evidence-note" variants={v.fade(0.3)}>
-        Every gradient checked against{" "}
+        784 → 128 → 64 → 10, every gradient checked against{" "}
         <code>(loss(θ+ε) − loss(θ−ε)) / 2ε</code>.
       </motion.p>
     </Frame>
