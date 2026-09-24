@@ -142,7 +142,7 @@ export const arcProjects: Project[] = [
     slug: "cuda-matmul",
     arcIndex: 2,
     title: "CUDA Matrix Multiplication",
-    year: "February 2026",
+    year: "June 2026",
     field: "GPU performance engineering",
     question: "If I write the matrix multiply myself, can I make it faster?",
     summary:
@@ -188,7 +188,7 @@ export const arcProjects: Project[] = [
     slug: "induction-heads",
     arcIndex: 3,
     title: "Induction Heads",
-    year: "May 2026",
+    year: "July 2026",
     field: "Mechanistic interpretability",
     question: "What structure actually forms inside a small transformer?",
     summary:
@@ -286,7 +286,7 @@ export const standaloneProject: Project = {
   slug: "stat-arb-kalman",
   arcIndex: null,
   title: "Adaptive Statistical Arbitrage",
-  year: "July 2026",
+  year: "August 2026",
   field: "Quantitative research",
   question: "Can you tell when your own result is not real?",
   summary:

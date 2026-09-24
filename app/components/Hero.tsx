@@ -93,10 +93,14 @@ export function Hero() {
               course code; degree, graduation date and GPA are what gets checked. */}
           <motion.p className="hero-eyebrow" {...entrance(beats.role, travel.sm)}>
             <span>Arizona State University</span>
-            <span aria-hidden="true" className="dot" />
-            <span>B.S. Computer Science, May 2028</span>
-            <span aria-hidden="true" className="dot" />
-            <span>GPA 3.83</span>
+            <span className="meta-pair">
+              <span aria-hidden="true" className="dot" />
+              <span>B.S. Computer Science, May 2028</span>
+            </span>
+            <span className="meta-pair">
+              <span aria-hidden="true" className="dot" />
+              <span>GPA 3.83</span>
+            </span>
           </motion.p>
 
           <h1 className="hero-title" id="hero-title">
@@ -136,7 +140,7 @@ export function Hero() {
               <ArrowDown aria-hidden="true" size={16} weight="bold" />
             </MagneticButton>
             <a className="hero-secondary" href="#contact">
-              Available Summer 2027
+              Available Summer 2027 · <span className="nowrap">CPT-eligible</span>
             </a>
           </motion.div>
 

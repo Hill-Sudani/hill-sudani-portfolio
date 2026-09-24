@@ -67,6 +67,10 @@ export function ArcChapter({ project }: { project: Project }) {
             </span>
             <span className="arc-index-rule" aria-hidden="true" />
             <span>{project.field}</span>
+            <span className="meta-pair">
+              <span aria-hidden="true" className="dot" />
+              <span>{project.year}</span>
+            </span>
           </Reveal>
 
           <Reveal kind="sm" className="arc-chapter-question">

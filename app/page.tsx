@@ -55,8 +55,14 @@ export default function Home() {
               <Reveal kind="sm" className="standalone-eyebrow">
                 <span className="standalone-rule" aria-hidden="true" />
                 <span>Quantitative research</span>
-                <span aria-hidden="true" className="dot" />
-                <span>Separate from the arc</span>
+                <span className="meta-pair">
+                  <span aria-hidden="true" className="dot" />
+                  <span>Separate from the arc</span>
+                </span>
+                <span className="meta-pair">
+                  <span aria-hidden="true" className="dot" />
+                  <span>{standaloneProject.year}</span>
+                </span>
               </Reveal>
               <Reveal kind="display" as="h2" className="standalone-title">
                 <span id="standalone-title">{standaloneProject.title}</span>
@@ -267,7 +273,11 @@ export default function Home() {
               <span className="standalone-rule" aria-hidden="true" />
               <span>
                 Available for Summer 2027 ML research, quantitative research, and
-                software engineering internships
+                software engineering internships{" "}
+                <span className="meta-pair">
+                  <span aria-hidden="true" className="dot" />
+                  <span>F-1 student, CPT-eligible</span>
+                </span>
               </span>
             </Reveal>
             <Reveal kind="display" as="h2">

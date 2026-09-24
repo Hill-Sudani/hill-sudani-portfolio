@@ -752,3 +752,32 @@ test("the resume agrees with the artifacts", async () => {
   const built = (await read("resume/built-from.sha256")).trim();
   assert.equal(built, hash, "public/Hill-Sudani-Resume.pdf is stale — run `npm run resume`");
 });
+
+/**
+ * The resume and the site once disagreed on three of five project dates. The
+ * resume's dates are the confirmed ones; every project on both must match
+ * (month compared by its first three letters: the resume abbreviates "Aug").
+ */
+test("project dates on the site match the resume", async () => {
+  const tex = (await read("resume/Hill_Sudani_Resume.tex")).replace(/^\s*%.*$/gm, "");
+  const data = await read("app/data/projects.ts");
+  const norm = (d) => {
+    const [month, year] = d.trim().split(/\s+/);
+    return `${month.slice(0, 3)} ${year}`;
+  };
+  for (const [slug, heading] of [
+    ["stat-arb-kalman", "Adaptive Statistical Arbitrage"],
+    ["cuda-matmul", "CUDA-Accelerated Matrix Multiplication"],
+    ["qlora-finetuning", "Parameter-Efficient Fine-Tuning"],
+    ["induction-heads", "Induction Heads: Causal Interpretability"],
+  ]) {
+    const line = tex.split("\n").find((l) => l.includes(heading));
+    assert.ok(line, `${heading} missing from resume`);
+    const resumeDate = line.split("\hfill")[1];
+    const at = data.indexOf(`slug: "${slug}"`);
+    const siteDate = data.slice(at).match(/year: "([^"]+)"/)[1];
+    assert.equal(norm(siteDate), norm(resumeDate), `${slug}: site ${siteDate} vs resume ${resumeDate}`);
+  }
+  const html = await page();
+  assert.match(html, /CPT-eligible/, "work authorization must be stated");
+});
