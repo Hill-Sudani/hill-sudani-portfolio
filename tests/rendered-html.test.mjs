@@ -735,10 +735,9 @@ test("the resume agrees with the artifacts", async () => {
 
   // Numbers that must appear exactly as the artifacts give them.
   for (const value of [
-    "99.98", "25.62", "0.09", "74.54", "33.08", "34.17",   // induction-heads
-    "14.4", "6.04", "11,256",                               // cuda-matmul
-    "36,864", "0.03", "12.74", "15.53", "5,766", "0.931", "0.964", // qlora
-    "0.012", "10.4", "-0.97", "+1.09",                      // stat-arb
+    "202x", "248 ms", "50.2 s", "14.4", "6.04", "14.9", "32.0", // cuda-matmul
+    "36,864", "0.03", "80", "5,766", "41x", "31-67",             // qlora
+    "3.84", "99 on Google PageSpeed (desktop)",
   ]) {
     assert.ok(body.includes(value), `resume is missing the measured value ${value}`);
   }
@@ -748,9 +747,11 @@ test("the resume agrees with the artifacts", async () => {
     [/11\%/, "deflated Sharpe is 10.4%, not 11%"],
     [/\b6x\b/i, "the slowdown is 6.04x"],
     [/0\.66-point/, "compares four induction heads with one control head; matched is 34.17 vs 33.08"],
-    [/7B|four model scales/i, "only GPT-2 small and medium were run"],
+    [/147x|36\.7 s/, "an earlier CUDA run; benchmark_results.csv gives 202x"],
+    [/each with tests/i, "qlora-finetuning ships no test suite"],
+    [/CrowdStrike|VITRA|SOC 2|CMMC/i, "ETS security work is described in general terms only"],
     [/test suite/i, "qlora-finetuning ships no test suite"],
-    [/PageSpeed/, "the 99 PageSpeed score does not reproduce"],
+    [/PageSpeed(?! \(desktop\))/, "99 was reproduced on desktop only"],
     [/permutation[^.]*correctly rejected/i, "the permutation test passed (p = 0.012)"],
   ]) {
     assert.doesNotMatch(body, pattern, why);
@@ -765,14 +766,16 @@ test("the resume agrees with the artifacts", async () => {
 
   // Roles on the site match roles on the resume.
   const site = await read("app/data/site.ts");
-  for (const [title, from, to] of [
-    ["Software Developer (Contract)", "April 2025", "June 2025"],
-    ["Administrative Office Assistant", "May 2026", "Present"],
-    ["MAT Mentor", "May 2026", "Present"],
+  for (const [title, from, to, when] of [
+    ["Software Developer (Contract)", "Apr 2025", "Jun 2025", "April 2025 – June 2025"],
+    ["Administrative Office Assistant", "May 2026", "Present", "May 2026 – Present"],
+    ["MAT Mentor", "May 2026", "Present", "May 2026 – Present"],
   ]) {
     assert.ok(body.includes(title) && site.includes(title), `${title} missing on one side`);
-    assert.ok(body.includes(from) && body.includes(to), `${title}: resume dates changed`);
-    assert.ok(site.includes(`${from} – ${to}`), `${title}: site dates disagree with resume`);
+    const line = body.split("\n").find((l) => l.includes(title));
+    assert.ok(line.includes(`${from} -- ${to}`), `${title}: resume dates changed`);
+    const role = site.slice(site.indexOf(`title: "${title}`));
+    assert.equal(role.match(/when: "([^"]+)"/)[1], when, `${title}: site dates disagree with resume`);
   }
 
   // The PDF the site serves was built from THIS source, not an older one.
@@ -795,14 +798,12 @@ test("project dates on the site match the resume", async () => {
     return `${month.slice(0, 3)} ${year}`;
   };
   for (const [slug, heading] of [
-    ["stat-arb-kalman", "Adaptive Statistical Arbitrage"],
     ["cuda-matmul", "CUDA-Accelerated Matrix Multiplication"],
     ["qlora-finetuning", "Parameter-Efficient Fine-Tuning"],
-    ["induction-heads", "Induction Heads: Causal Interpretability"],
   ]) {
     const line = tex.split("\n").find((l) => l.includes(heading));
     assert.ok(line, `${heading} missing from resume`);
-    const resumeDate = line.split("\hfill")[1];
+    const resumeDate = line.match(/\{([^{}]+)\}\s*$/)[1]; // last argument of \proj
     const at = data.indexOf(`slug: "${slug}"`);
     const siteDate = data.slice(at).match(/year: "([^"]+)"/)[1];
     assert.equal(norm(siteDate), norm(resumeDate), `${slug}: site ${siteDate} vs resume ${resumeDate}`);

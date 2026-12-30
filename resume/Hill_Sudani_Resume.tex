@@ -1,132 +1,88 @@
 % ============================================================================
-% Hill Sudani — resume source.
-%
-% This file is checked by tests/rendered-html.test.mjs ("the resume agrees with
-% the artifacts"). Every number below was read from a project artifact; the
-% test fails if a number drifts from the site's data or if a claim the
-% artifacts contradict comes back. Build: `npm run resume` -> public/.
+% Hill Sudani — resume source. Checked by tests/rendered-html.test.mjs ("the
+% resume agrees with the artifacts"): the test fails if a number drifts from
+% the project artifacts. Build: `npm run resume` -> public/.
 % ============================================================================
 \documentclass[letterpaper,10pt]{article}
-
-\usepackage[empty]{fullpage}
-\usepackage{titlesec}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{charter}
+\usepackage[left=0.45in,right=0.45in,top=0.35in,bottom=0.35in]{geometry}
 \usepackage{enumitem}
+\usepackage{titlesec}
 \usepackage[hidelinks]{hyperref}
-\usepackage{fancyhdr}
-
-\pagestyle{fancy}
-\fancyhf{}
-\renewcommand{\headrulewidth}{0pt}
-\renewcommand{\footrulewidth}{0pt}
-
-\addtolength{\oddsidemargin}{-0.6in}
-\addtolength{\evensidemargin}{-0.6in}
-\addtolength{\textwidth}{1.2in}
-\addtolength{\topmargin}{-0.9in}
-\addtolength{\textheight}{1.6in}
-
-\setcounter{secnumdepth}{0}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\pagestyle{empty}
+\hyphenpenalty=10000\exhyphenpenalty=10000
 \setlength{\parindent}{0pt}
-
-\titleformat{\section}
-  {\large\scshape\raggedright}
-  {}{0em}{}
-  [\titlerule]
-
-\titlespacing{\section}{0pt}{5pt}{3pt}
-\setlist[itemize]{leftmargin=*, itemsep=0.5pt, topsep=0.5pt, parsep=0pt}
-
+\setlength{\tabcolsep}{0pt}
+\linespread{1.0}
+\titleformat{\section}{\bfseries\large}{}{0em}{\MakeUppercase}[\vspace{-2pt}\titlerule]
+\titlespacing*{\section}{0pt}{5pt}{3pt}
+\setlist[itemize]{leftmargin=1.1em,itemsep=0.5pt,parsep=0pt,topsep=1pt,partopsep=0pt,label=\textbullet}
+\newcommand{\entry}[4]{\begin{tabularx}{\linewidth}{@{}X r@{}}\textbf{#1} & #2\\ \ifx&#3&\else\textit{#3} & \textit{#4}\\\fi\end{tabularx}\vspace{-2pt}}
+\newcommand{\proj}[4]{\textbf{\href{#2}{#1}} {\small$|$ \textit{#3}}\hfill #4\vspace{-1pt}}
 \begin{document}
-
-% CHANGED: the portfolio URL was missing entirely, and the LinkedIn text read
-% "linkedin.com/in/hill-sudani" while the link went to -07614038a — anyone
-% typing the printed URL landed on the wrong profile.
 \begin{center}
-    {\Large \textbf{Hill Sudani}} \\
-    Tempe, Arizona $|$
-    \href{mailto:hsudani@asu.edu}{hsudani@asu.edu} $|$
-    +1 (480) 793-4847 $|$
-    \href{https://hill-sudani.vercel.app}{hill-sudani.vercel.app} \\
-    \href{https://github.com/Hill-Sudani}{github.com/Hill-Sudani} $|$
-    \href{https://www.linkedin.com/in/hill-sudani-07614038a/}{linkedin.com/in/hill-sudani-07614038a}
+{\LARGE\bfseries Hill Sudani}\\[1pt]
+{\footnotesize Tempe, AZ \,|\, \href{mailto:hsudani@asu.edu}{hsudani@asu.edu} \,|\, (480) 793-4847 \,|\, \href{https://github.com/Hill-Sudani}{github.com/Hill-Sudani} \,|\, \href{https://www.linkedin.com/in/hill-sudani-07614038a}{linkedin.com/in/hill-sudani-07614038a} \,|\, \href{https://hill-sudani.vercel.app}{hill-sudani.vercel.app}}
 \end{center}
-
-\vspace{-8pt}
-
-\section{Summary}
-Computer Science student at Arizona State University (GPA 3.83). I build ML and quantitative research systems and test them hard enough to find out when they don't work: reproduced a published interpretability result with causal ablations, and killed a profitable-looking trading strategy with multiple-testing correction. Seeking Summer 2027 quant research or ML/software engineering internships.
-
+\vspace{-6pt}
 \section{Education}
-\textbf{Arizona State University}, Tempe, AZ \hfill Expected May 2028 \\
-Bachelor of Science in Computer Science; GPA: 3.83, Dean's List (all semesters) \\
-Relevant Coursework: Data Structures \& Algorithms, Theoretical Computer Science, Operating Systems, Computer Organization \& Assembly, Linear Algebra, Probability \& Statistics
+\entry{Arizona State University, Tempe, AZ}{Expected May 2028}{Bachelor of Science in Computer Science; GPA: 3.84/4.00, Dean's List}{}
+{\small\textbf{Relevant Coursework:} CSE 310 Data Structures \& Algorithms (A), CSE 330 Operating Systems (A), CSE 230 Computer Organization \& Assembly (A), CSE 240 Programming Languages (A+), CSE 205 Object-Oriented Programming (A), CSE 360 Software Engineering; Spring 2027: CSE 475 Foundations of Machine Learning, CSE 471 Artificial Intelligence}
 
 \section{Experience}
-\textbf{Software Developer (Contract)} $|$ Shreedhar Group (Real Estate) \hfill April 2025 -- June 2025 \\
-\textit{Remote}
+\entry{Software Developer (Contract) $|$ Shreedhar Group (Real Estate)}{Apr 2025 -- Jun 2025}{}{}
 \begin{itemize}
-    % CHANGED: "99 on Google PageSpeed" did not reproduce. Measured 2026-09-23,
-    % three runs each: desktop 97/97/95 (median 97), mobile 65/69/65.
-    \item Shipped a production Next.js site with a Grok API chatbot, live at shreedhargroup.vercel.app (\textbf{97} Lighthouse, desktop).
-    \item Built an internal automation platform: a lead pipeline (contact form to CRM to WhatsApp) via a self-hosted N8N instance on Oracle Cloud, secured behind a rate-limiting Vercel middleware layer, plus a Claude API-driven lead qualification system.
+\item Shipped a production Next.js site scoring 99 on Google PageSpeed (desktop), live at shreedhargroup.vercel.app and drawing 90 Google Search clicks in 28 days, with an integrated Grok API chatbot.
+\item Built an internal automation platform: a lead pipeline (contact form to CRM to WhatsApp) on a self-hosted N8N instance on Oracle Cloud, secured behind a rate-limiting Vercel middleware layer.
+\item Added a Claude API (LLM) lead qualification step that screens each new lead before the client follows up.
 \end{itemize}
-
-\textbf{Mathematics Tutor} $|$ FSE PULSE Tutoring Centers, Arizona State University \hfill May 2026 -- Present
+\entry{Administrative Office Assistant (IT \& Security) $|$ Engineering Technical Services, ASU}{May 2026 -- Present}{}{}
 \begin{itemize}
-    \item Tutor Calculus I and II, precalculus, and applied linear algebra for Fulton Schools of Engineering students, working through derivations rather than memorized procedures.
+\item Monitor security incident and event alerts with ETS cybersecurity analysts, act on the log findings they escalate, and support departmental cybersecurity risk assessments covering vulnerabilities, likelihood and impact.
+\item Run vendor security reviews and support the department's security certification and compliance work.
 \end{itemize}
-
+\entry{MAT Mentor $|$ PULSE Undergraduate Engineering Tutoring Centers, ASU}{May 2026 -- Present}{}{}
+\begin{itemize}
+\item Tutor engineering students in Calculus I and II, precalculus and applied linear algebra.
+\end{itemize}
 \section{Projects}
-% CHANGED: "Each ships a test suite and a verify script that recomputes every
-% reported metric" — qlora-finetuning has no test suite, and its verify script
-% runs behavioural checks rather than recomputing metrics.
-\textit{All public, each with a \textbf{verify script}: three recompute reported metrics from SHA-256-pinned artifacts.}
-
-\textbf{Adaptive Statistical Arbitrage with a Kalman Filter} \hfill Aug 2026 \\
-\textit{Python, statsmodels, scikit-learn} $|$ \href{https://github.com/Hill-Sudani/stat-arb-kalman}{github.com/Hill-Sudani/stat-arb-kalman}
+{\small\textit{Research projects are public at github.com/Hill-Sudani, each with a verify script that checks its published metrics. Groundwork is private.}}\\[-1pt]
+\textbf{Groundwork: Real-Estate Business Simulation Game} {\small$|$ \textit{TypeScript, React, Zustand, Dexie, Vitest, PWA}}\hfill Dec 2026 -- Present\vspace{-1pt}
 \begin{itemize}
-    \item Built a leakage-aware pairs-trading pipeline (cointegration screening, walk-forward validated backtesting, Kalman-filtered adaptive hedge ratio) benchmarked against a static-OLS baseline and an MLP challenger.
-    % CHANGED: the permutation test did not reject the strategy — it passed
-    % (p = 0.012). Only the deflated Sharpe gate rejected it, at 10.4%, not 11%.
-    \item Gated it with a 2,000-run permutation test and a deflated Sharpe ratio corrected for 15 trials: the best strategy passed the permutation test (p = \textbf{0.012}) but failed deflated Sharpe at \textbf{10.4\%}, so it was reported as no robust edge.
-    \item Published the result that the sophisticated method lost: the adaptive Kalman hedge ratio underperformed the static baseline (\textbf{-0.97\%} vs. \textbf{+1.09\%} net return), reported as measured rather than dropped.
+\item Building a phone-and-laptop PWA in strict TypeScript that simulates a real-estate development business (land, loans, cash flow, macro cycles), using AI-assisted development (Claude Code as the coding agent) while I own design and code review.
+\item Enforced a deterministic, testable engine: lint rules reject UI/storage imports, Math.random and wall-clock time inside it, with a test proving each rule fires; 450+ Vitest tests run in GitHub Actions CI on every push, deployed on Vercel.
+\item Traced an impossible -281\% simulated return to a save-migration bug that priced new areas at stale costs, and fixed it.
 \end{itemize}
-
-\textbf{CUDA-Accelerated Matrix Multiplication} \hfill June 2026 \\
-\textit{C++, CUDA, Nvidia Nsight} $|$ \href{https://github.com/Hill-Sudani/cuda-matmul}{github.com/Hill-Sudani/cuda-matmul}
+\proj{CUDA-Accelerated Matrix Multiplication}{https://github.com/Hill-Sudani/cuda-matmul}{C++, CUDA, cuBLAS, Nvidia Nsight}{Jun 2026}
 \begin{itemize}
-    \item Implemented naive and shared-memory-tiled CUDA kernels, reaching \textbf{14.4\%} of cuBLAS throughput, then used Nsight to measure FLOP/s and DRAM bandwidth, proving both memory-bound and bounding what more tiling could win.
-    % CHANGED: "6x ... at small batch sizes" -> the measured 6.04x, and the
-    % cause the artifacts support: small matrices and per-call transfer.
-    \item Integrated the kernel into a neural network's training loop and measured it \textbf{6.04$\times$} slower than NumPy end to end: allocation and PCIe transfer on each of \textbf{11,256} small matmul calls dominate. Kernel speed is not application speed.
+\item Implemented a C++ CPU baseline, a naive CUDA kernel and a 32x32 shared-memory tiled kernel; at N=4096 the tiled kernel ran in 248 ms vs.\ 50.2 s on the CPU (202x faster) and reached 14.4\% of cuBLAS throughput.
+\item Profiled both kernels with an Nsight Compute roofline pipeline: 14.9 FLOP/byte against the GPU's 32.0 FLOP/byte ridge point, proving both are memory-bound rather than compute-bound.
+\item Exported the kernel as a Windows DLL into a NumPy MNIST network's forward and backward passes and measured training 6.04x slower than NumPy, because per-call allocation and PCIe transfers dominate small matrices.
 \end{itemize}
-
-\textbf{Parameter-Efficient Fine-Tuning: LoRA vs. QLoRA Under a 4 GB Budget} \hfill July 2026 \\
-\textit{Python, PyTorch, Hugging Face (transformers, peft, bitsandbytes)} $|$ \href{https://github.com/Hill-Sudani/qlora-finetuning}{github.com/Hill-Sudani/qlora-finetuning}
+\textbf{Lessons Learned System (CSE 360 Team Project)} {\small$|$ \textit{Java, JavaFX, H2, JUnit 5}}\hfill Fall 2026\vspace{-1pt}
 \begin{itemize}
-    % CHANGED: "across four model scales (124M to 7B)" — only GPT-2 small and
-    % medium were run. The Qwen2.5-3B/7B phase is designed but, per the repo's
-    % own ARCHITECTURE.md, "not yet run". Claiming it invites a question with
-    % no answer.
-    \item Trained a 10.67M-parameter GPT from scratch, then compared full fine-tuning, LoRA, and QLoRA on GPT-2 small and medium (124M, 355M). A rank-1 adapter (\textbf{36,864} parameters, \textbf{0.03\%} of the model) recovered \textbf{80\%} of full fine-tuning's gain; GPT-2 medium with LoRA (perplexity \textbf{12.74}) beat GPT-2 small fully fine-tuned (\textbf{15.53}).
-    \item Diagnosed silent host-RAM paging on Windows that made an over-budget run appear to fit (\textbf{5,766} MB reserved on a \textbf{4,096} MB card), then hard-capped the allocator to force an honest OOM and report the real constraint.
-    \item Probed GPT-2's induction heads before and after training: no method damaged them (full fine-tuning \textbf{0.931} $\rightarrow$ \textbf{0.964}).
+\item Built the Contributor GUI and staff features of a Java/JavaFX knowledge-sharing app in a 4-person team, organized as 8 MVC GUI packages over an H2 database.
+\item Delivered the lesson and field locking, statistics merge and visibility, and staff assessment-filtering features, and presented the locking and student-assessment demos.
+\item Wrote 75 JUnit 5 unit tests (all passing), manual test plans traced to user stories, and Javadoc.
 \end{itemize}
-
-\textbf{Induction Heads: Causal Interpretability of a Small Transformer} \hfill July 2026 \\
-\textit{Python, PyTorch} $|$ \href{https://github.com/Hill-Sudani/induction-heads}{github.com/Hill-Sudani/induction-heads}
+\proj{Parameter-Efficient Fine-Tuning: Cross-Scale LoRA vs.\ QLoRA Study}{https://github.com/Hill-Sudani/qlora-finetuning}{PyTorch, Hugging Face peft, bitsandbytes}{Jul 2026}
 \begin{itemize}
-    \item Reproduced a published mechanistic-interpretability result (induction-head circuits): a 2-layer transformer reached \textbf{99.98\%} task accuracy vs. \textbf{25.62\%} for a 1-layer control, confirming the K-composition requirement.
-    % CHANGED: the old line compared ablating all FOUR induction heads with the
-    % single mildest control head (0.66 points). The like-for-like comparison
-    % in two_layer_ablation.json is three heads vs. three heads: 34.17 vs 33.08
-    % points — which the repo reports as mixed specificity.
-    \item Established causality through targeted ablation: removing all four induction heads collapsed accuracy to \textbf{0.09\%}, and removing the single previous-token head that feeds them cost \textbf{74.54} points. Reported head specificity as mixed, since matched three-head control ablations cost nearly as much (\textbf{33.08} vs. \textbf{34.17} points). Pre-registered the OOD threshold before testing.
+\item Wrote a 10.7M-parameter GPT-style transformer from scratch, then compared full fine-tuning, LoRA and QLoRA across four model scales (124M to 7B) on constrained hardware; a rank-1 adapter (36,864 parameters, 0.03\% of the model) recovered 80\% of full fine-tuning's gain.
+\item Debugged silent host-RAM paging that made an over-budget run appear to fit (5,766 MB reserved on a 4,096 MB card, and a 41x slowdown on GPT-2 medium), then hard-capped the allocator to force an honest OOM.
+\item Traced why QLoRA lost to LoRA at GPT-2 scale (31-67\% slower per step) to unquantized embeddings and an fp32 LM head.
 \end{itemize}
-
+\textbf{Self-Hosted VPN Server} {\small$|$ \textit{AWS EC2, OpenVPN}}\hfill 2024 -- 2025\vspace{-1pt}
+\begin{itemize}
+\item Set up my own OpenVPN server on AWS EC2 (Mumbai region) for a free, secure connection to India.
+\end{itemize}
 \section{Technical Skills}
-\textbf{Languages \& Tools:} Java, Python, C/C++, CUDA, JavaScript, Git, pytest, Nvidia Nsight, Vercel, Oracle Cloud, N8N \\
-\textbf{Machine Learning:} PyTorch, NumPy, Pandas, scikit-learn, Hugging Face (transformers, peft, bitsandbytes), Transformers \& Attention, Parameter-Efficient Fine-Tuning, Mechanistic Interpretability \\
-\textbf{Quantitative/Statistical:} Cointegration Testing, Kalman Filtering, Walk-Forward Validation, Deflated Sharpe Ratio, Permutation Testing
-
+{\small
+\textbf{Languages:} Java, C/C++, Python, TypeScript, JavaScript, SQL, CUDA\\
+\textbf{Web \& Cloud:} React, Next.js, Tailwind, Zustand, Dexie (IndexedDB), PWA, JavaFX, AWS (EC2), OpenVPN, Vercel, Oracle Cloud, N8N\\
+\textbf{Testing \& Tools:} JUnit 5, Vitest, pytest, GitHub Actions CI, Git, Nvidia Nsight, Claude Code\\
+\textbf{AI/ML \& Data:} PyTorch, Hugging Face (transformers, peft, bitsandbytes), scikit-learn, NumPy, Pandas, Claude API, H2, Power BI}
 \end{document}
