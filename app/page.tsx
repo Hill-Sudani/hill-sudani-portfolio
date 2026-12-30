@@ -151,7 +151,7 @@ export default function Home() {
           className="experience section"
           id="experience"
         >
-          <RevealGroup className="shell experience-inner" childCount={4}>
+          <RevealGroup className="shell experience-inner" childCount={2 + experience.length}>
             <Reveal kind="sm" className="experience-eyebrow">
               <span className="standalone-rule" aria-hidden="true" />
               <span>Experience</span>
@@ -219,7 +219,7 @@ export default function Home() {
               <Reveal className="about-copy">
                 <p>
                   Computer science at Arizona State University, graduating May
-                  2028 with a 3.83 GPA and Dean&rsquo;s List every semester. My
+                  2028 with a 3.84 GPA and Dean&rsquo;s List every semester. My
                   focus is ML systems, quantitative research, and performance
                   engineering.
                 </p>

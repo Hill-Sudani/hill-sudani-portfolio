@@ -96,6 +96,34 @@ test("every displayed metric matches its artifact", async () => {
   }
 });
 
+test("numbers and the name read correctly without JavaScript", async () => {
+  const html = await page();
+  const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+
+  // Every count-up ships its real value, not a zeroed placeholder.
+  const tiles = [
+    ...main.matchAll(/countup-ghost">([^<]*)<\/span><span[^>]*countup-live">([^<]*)</g),
+  ];
+  assert.equal(tiles.length, 15);
+  for (const [, final, live] of tiles) assert.equal(live, final);
+
+  // Adjacent elements need real whitespace: crawlers, copy-paste and resume
+  // parsers read "HillSudani" and "r=136,864" (r=1 beside 36,864) otherwise.
+  const text = main.replace(/<!--.*?-->/g, "").replace(/<[^>]+>/g, "");
+  assert.match(text, /Hill Sudani/);
+  assert.doesNotMatch(text, /HillSudani|136,864/);
+
+  assert.match(html, /<noscript><style>\.overture\{display:none\}/);
+});
+
+test("shows the phase 2 Qwen results as measured", async () => {
+  const html = await page();
+  // qlora-finetuning/phase2_colab/results/runs/*.json, aggregated over seeds for 3B.
+  for (const value of ["0.840 ± 0.001", "0.828 ± 0.017", "0.862", "10,203 MB", "5,076 MB", "11,076 MB"]) {
+    assert.ok(html.includes(value), `phase 2 value ${value} is missing`);
+  }
+});
+
 test("does not misstate the induction-heads chance level", async () => {
   const html = await page();
 
@@ -739,7 +767,8 @@ test("the resume agrees with the artifacts", async () => {
   const site = await read("app/data/site.ts");
   for (const [title, from, to] of [
     ["Software Developer (Contract)", "April 2025", "June 2025"],
-    ["Mathematics Tutor", "May 2026", "Present"],
+    ["Administrative Office Assistant", "May 2026", "Present"],
+    ["MAT Mentor", "May 2026", "Present"],
   ]) {
     assert.ok(body.includes(title) && site.includes(title), `${title} missing on one side`);
     assert.ok(body.includes(from) && body.includes(to), `${title}: resume dates changed`);

@@ -14,6 +14,8 @@ export type ProjectMetric = {
   suffix?: string;
   decimals?: number;
   label: string;
+  /** One line under the label, for a number that is puzzling on its own. */
+  note?: string;
   verdict: Verdict;
   /** Artifact this was read from. */
   source: string;
@@ -192,9 +194,9 @@ export const arcProjects: Project[] = [
     field: "Mechanistic interpretability",
     question: "What structure actually forms inside a small transformer?",
     summary:
-      "A two-layer attention-only transformer trained on a task solvable only by recognising a repeated pattern, then tested for the canonical induction circuit with head-level ablations, an architectural control, and an out-of-distribution gate declared before evaluation.",
+      "A two-layer attention-only transformer trained on a task solvable only by recognizing a repeated pattern, then tested for the canonical induction circuit with head-level ablations, an architectural control, and an out-of-distribution gate declared before evaluation.",
     finding:
-      "The circuit forms, and the evidence is causal rather than a pretty heatmap. Ablating all four induction heads collapses accuracy to 0.09% — far below the 3.125% vocabulary chance level. A one-layer control with identical width, heads, optimizer and schedule reaches 25.62%: two layers are the mechanism, not an optimisation detail.",
+      "The circuit forms, and the evidence is causal rather than a pretty heatmap. Ablating all four induction heads collapses accuracy to 0.09% — far below the 3.125% vocabulary chance level. A one-layer control with identical width, heads, optimizer and schedule reaches 25.62%: two layers are the mechanism, not an optimization detail.",
     metrics: [
       {
         value: 99.98,
@@ -241,9 +243,9 @@ export const arcProjects: Project[] = [
     question:
       "Do those circuits exist in real pretrained models, and does fine-tuning break them?",
     summary:
-      "A 10.67M-parameter GPT trained from scratch and probed for induction heads, then full fine-tuning against LoRA and QLoRA on real GPT-2 models under a hard 4 GB VRAM constraint — measured for memory, speed, quality, and circuit damage.",
+      "A 10.67M-parameter GPT trained from scratch and probed for induction heads, then full fine-tuning against LoRA and QLoRA on real GPT-2 models under a hard 4 GB VRAM constraint — measured for memory, speed, quality, and circuit damage. A second phase took LoRA and QLoRA to Qwen2.5 3B and QLoRA to 7B on a 16 GB cloud T4: four model scales, 124M to 7B.",
     finding:
-      "The circuits survive: no method damaged them, and every one left them slightly stronger. The scratch model is the sharper result — same architecture family, same probe, but it grew previous-token heads (0.95) and never grew induction heads (0.0124 against 0.0050 chance), because TinyShakespeare contains almost no exact repetition. Project 3 showed the circuit forms when the task demands it; this shows it does not form when the task doesn't.",
+      "The circuits survive: no method damaged them, and every one left them slightly stronger. The scratch model is the sharper result — same architecture family, same probe, but it grew previous-token heads (0.95) and never grew induction heads (0.0124 against 0.0050 chance), because TinyShakespeare contains almost no exact repetition. Project 3 showed the circuit forms when the task demands it; this shows it does not form when the task doesn't. At 3B, QLoRA halved LoRA's peak memory but took twice as long per step, and the quality gap was smaller than the spread between seeds.",
     metrics: [
       {
         value: 80,
@@ -251,6 +253,7 @@ export const arcProjects: Project[] = [
         suffix: "%",
         decimals: 0,
         label: "Recovered by a rank-1 adapter",
+        note: "It trains 36,864 of 124,439,808 parameters, 0.03% of GPT-2 small.",
         verdict: "signal",
         source:
           "results/part2 — loss basis (3.2734-2.8487)/(3.2734-2.7427); 36,864 params",
@@ -269,6 +272,7 @@ export const arcProjects: Project[] = [
         display: "5766 MB",
         suffix: " MB",
         label: "Reserved on a 4096 MB card",
+        note: "More than the card holds: Windows let full fine-tuning spill into system RAM instead of failing. With memory capped, the same run stops with an out-of-memory error.",
         verdict: "null",
         source: "results/part2/gpt2_full.json → torch_reserved_peak_mb",
       },
@@ -277,6 +281,18 @@ export const arcProjects: Project[] = [
     handoff: null,
   },
 ];
+
+/**
+ * QLoRA phase 2: Qwen2.5 on a Tesla T4, test macro-F1 on dair-ai/emotion.
+ * Read from phase2_colab/results/runs/qwen2.5-{3b,7b}_{lora,qlora}_seed*.json.
+ * 3B rows are mean ± sample sd over seeds 7, 1337 and 2024; 7B is seed 1337
+ * only. There is no 7B LoRA record, so none is shown.
+ */
+export const qwenRuns = [
+  { model: "Qwen2.5 3B", method: "LoRA", f1: "0.840 ± 0.001", memory: "10,203 MB", step: "1.86 s" },
+  { model: "Qwen2.5 3B", method: "QLoRA", f1: "0.828 ± 0.017", memory: "5,076 MB", step: "3.66 s" },
+  { model: "Qwen2.5 7B", method: "QLoRA", f1: "0.862", memory: "11,076 MB", step: "7.11 s" },
+] as const;
 
 /* ---------------------------------------------------------------------------
    OUTSIDE THE ARC — deliberately not forced into the interpretability line.
@@ -292,7 +308,7 @@ export const standaloneProject: Project = {
   summary:
     "Cointegration-based ETF pairs trading with a Kalman-filtered adaptive hedge ratio, a static OLS baseline, and a small neural challenger — evaluated through walk-forward validation, realistic costs, a permutation test, and a deflated Sharpe gate correcting for 15 trials.",
   finding:
-    "It does not find an edge, and says so. By out-of-sample net Sharpe the static baseline ranks first at 0.184 — the adaptive Kalman filter, the sophisticated method and the reason the project exists, does not beat it. The static model passes the permutation test at p = 0.0120 but fails the deflated Sharpe gate at 10.4%. Both gates had to agree; they didn't.",
+    "It does not find an edge, and says so. On XLI–VIS, the pair picked by the screen, the static baseline has the best out-of-sample net Sharpe at 0.184 — the adaptive Kalman filter, the sophisticated method and the reason the project exists, does not beat it. The static model passes the permutation test at p = 0.0120 but fails the deflated Sharpe gate at 10.4%. Both gates had to agree; they didn't.",
   metrics: [
     {
       value: 10.4,
@@ -308,7 +324,7 @@ export const standaloneProject: Project = {
       value: 0.184,
       display: "0.184",
       decimals: 3,
-      label: "Best net Sharpe (static baseline)",
+      label: "Best net Sharpe on XLI–VIS (static)",
       verdict: "trace",
       source: "artifacts/strategy_summary.csv → 0.18437421132702336",
     },

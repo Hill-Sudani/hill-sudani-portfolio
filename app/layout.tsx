@@ -90,6 +90,10 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
           type="application/ld+json"
         />
+        {/* Without JavaScript nothing can lift the load overlay. */}
+        <noscript>
+          <style>{".overture{display:none}"}</style>
+        </noscript>
         {children}
         {/* Cookieless page views. Opt-in: /_vercel/insights/script.js only
             exists once Web Analytics is enabled in the Vercel dashboard, and

@@ -24,7 +24,7 @@ export const experience: {
   points: string[];
   system?: {
     /** Measured, not remembered: Lighthouse performance, desktop preset,
-        median of three runs on 2026-09-23 (97, 97, 95). Mobile median was 65. */
+        median of three runs on 2026-12-29 (99, 99, 99). */
     score: string;
     scoreLabel: string;
     flow: string[];
@@ -40,15 +40,25 @@ export const experience: {
       "Built the lead pipeline behind it: contact form to CRM to WhatsApp through a self-hosted N8N instance on Oracle Cloud, behind rate-limiting Vercel middleware, with Claude API lead qualification.",
     ],
     system: {
-      score: "97",
-      scoreLabel: "Lighthouse performance, desktop · median of 3 runs, Sep 2026",
+      score: "99",
+      scoreLabel: "Lighthouse performance, desktop · median of 3 runs, Dec 2026",
       flow: ["Contact form", "CRM", "WhatsApp"],
       href: "https://shreedhargroup.vercel.app",
     },
   },
   {
-    title: "Mathematics Tutor",
-    org: "FSE PULSE Tutoring Centers, ASU",
+    title: "Administrative Office Assistant",
+    org: "Engineering Technical Services (ETS), ASU",
+    when: "May 2026 – Present",
+    points: [
+      "Support security and compliance work with ETS cybersecurity analysts: incident monitoring, security reviews, risk assessments, and certification efforts.",
+      "Handle financial reconciliations, PCards, requisitions, and journals.",
+      "Provide technical support across Windows, Office 365, SharePoint, and Power BI.",
+    ],
+  },
+  {
+    title: "MAT Mentor",
+    org: "PULSE Undergraduate Engineering Tutoring Centers, ASU",
     when: "May 2026 – Present",
     points: [
       "Tutor Calculus I and II, precalculus, and applied linear algebra for engineering students, working through derivations rather than memorized procedures.",
@@ -76,7 +86,7 @@ export const verifyChecks: { slug: Project["slug"]; does: string }[] = [
   },
   {
     slug: "qlora-finetuning",
-    does: "A different kind of check: five behavioural tests that catch silent training failures, from adapters that never moved off their zero init to runs that quietly spilled into host RAM.",
+    does: "A different kind of check: five behavioral tests that catch silent training failures, from adapters that never moved off their zero init to runs that quietly spilled into host RAM.",
   },
   {
     slug: "stat-arb-kalman",
@@ -87,7 +97,7 @@ export const verifyChecks: { slug: Project["slug"]; does: string }[] = [
 export const skillGroups = [
   {
     label: "Languages & tools",
-    items: ["Python", "C / C++", "CUDA", "Java", "JavaScript", "Git", "pytest"],
+    items: ["Python", "C / C++", "CUDA", "Java", "JavaScript", "SQL", "Git", "pytest"],
   },
   {
     label: "Machine learning",
@@ -112,6 +122,6 @@ export const skillGroups = [
   },
   {
     label: "Systems",
-    items: ["NVIDIA Nsight", "Next.js", "Vercel", "Oracle Cloud", "N8N"],
+    items: ["NVIDIA Nsight", "Next.js", "Vercel", "AWS (EC2)", "Oracle Cloud", "N8N"],
   },
 ] as const;

@@ -35,7 +35,10 @@ export function CountUp({
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.4 });
   const { reduced, dur } = useMotionTokens();
-  // null means "the count-up has not produced a frame yet". The rendered value
+  // null means "the count-up has not produced a frame yet", and shows the real
+  // value: the server HTML must never say "00.00%" to a visitor whose JavaScript
+  // is slow, blocked or off. The count from zero starts with its first frame,
+  // while the tile is still transparent. The rendered value
   // is derived below rather than seeded by an effect, so nothing sets state on
   // mount and the reduced path needs no state at all.
   const [animated, setAnimated] = useState<string | null>(null);
@@ -69,7 +72,7 @@ export function CountUp({
   const shown =
     reduced || metric.value === null
       ? metric.display
-      : (animated ?? metric.display.replace(/\d/g, "0"));
+      : (animated ?? metric.display);
 
   return (
     <span className={`countup ${className ?? ""}`} ref={ref}>
@@ -106,6 +109,7 @@ export function MetricTile({ metric }: { metric: ProjectMetric }) {
         <CountUp metric={metric} />
       </dd>
       <dt className="metric-label">{metric.label}</dt>
+      {metric.note && <dd className="metric-note">{metric.note}</dd>}
       <motion.span
         aria-hidden="true"
         className="metric-rule"

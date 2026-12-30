@@ -99,14 +99,14 @@ export function Hero() {
             </span>
             <span className="meta-pair">
               <span aria-hidden="true" className="dot" />
-              <span>GPA 3.83</span>
+              <span>GPA 3.84</span>
             </span>
           </motion.p>
 
           <h1 className="hero-title" id="hero-title">
             <motion.span className="hero-title-line" {...entrance(beats.name, travel.lg)}>
               Hill
-            </motion.span>
+            </motion.span>{" "}
             <motion.span
               className="hero-title-line"
               {...entrance(beats.name + 0.08, travel.lg)}

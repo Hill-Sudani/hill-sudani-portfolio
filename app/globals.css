@@ -1132,12 +1132,51 @@ html[data-cursor="custom"] button {
 
 .countup-ghost {
   visibility: hidden;
+  white-space: nowrap;
 }
 
 .countup-live {
   position: absolute;
   inset: 0;
   white-space: nowrap;
+}
+
+.metric-note {
+  margin: 0;
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   BEFORE HYDRATION
+   Reveals are server-rendered in their hidden state, inline. Until the script
+   that reveals them is running (or if it never runs) show everything.
+   LoadOverture sets data-hydrated.
+   ========================================================================== */
+
+html:not([data-hydrated]) main [style*="opacity:0"],
+html:not([data-hydrated]) main [opacity="0"] {
+  opacity: 1 !important;
+}
+
+html:not([data-hydrated]) main [style*="transform:"] {
+  transform: none !important;
+}
+
+html:not([data-hydrated]) main .loss-line {
+  stroke-dasharray: none !important;
+}
+
+/* Slow connection: stop waiting behind the overlay after 3s. */
+html:not([data-hydrated]) .overture {
+  animation: overture-give-up 1ms 3s forwards;
+}
+
+@keyframes overture-give-up {
+  to {
+    visibility: hidden;
+  }
 }
 
 /* ==========================================================================
@@ -1419,6 +1458,46 @@ html[data-cursor="custom"] button {
   font-family: var(--font-mono);
   font-size: var(--fs-label);
   color: var(--text-muted);
+}
+
+.scale-runs {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line-hairline);
+}
+
+.scale-runs table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.scale-runs caption {
+  padding-bottom: var(--space-2);
+  text-align: left;
+  color: var(--text-primary);
+}
+
+.scale-runs th,
+.scale-runs td {
+  padding: var(--space-2) var(--space-2) var(--space-2) 0;
+  border-bottom: 1px solid var(--line-hairline);
+  text-align: left;
+  vertical-align: top;
+  font-weight: var(--fw-regular);
+  color: var(--text-secondary);
+}
+
+.scale-runs thead th {
+  color: var(--text-muted);
+}
+
+.scale-runs td:first-of-type {
+  color: var(--signal);
 }
 
 /* --- Gates + Sharpe rows -------------------------------------------------- */

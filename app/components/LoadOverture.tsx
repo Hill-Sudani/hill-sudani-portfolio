@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { mnistTestAccuracy, mnistTrainingLoss } from "../data/projects";
 import { useMotionTokens } from "../hooks/useMotionTokens";
 import {
@@ -93,6 +93,14 @@ export function LoadOverture() {
       pts.push(`${((u * VW).toFixed(2))} ${yOf(lossAt(u)).toFixed(2)}`);
     }
     return `M${pts.join(" L")}`;
+  }, []);
+
+  // Motion can run from here on, so stop forcing hidden content visible
+  // (globals.css, BEFORE HYDRATION). The overlay is dismissed first when it
+  // will not play, so it cannot flash back.
+  useLayoutEffect(() => {
+    if (!shouldPlayOverture()) setOverturePhase("done");
+    document.documentElement.dataset.hydrated = "true";
   }, []);
 
   useEffect(() => {

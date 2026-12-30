@@ -48,8 +48,15 @@ function subscribe(cb: () => void) {
  */
 let playDecision: boolean | null = null;
 
+/**
+ * If the script arrives later than this, the page is already being read: CSS has
+ * dropped the overlay (globals.css, BEFORE HYDRATION, same 3s), so don't raise it.
+ */
+const LATE_MS = 3000;
+
 export function shouldPlayOverture(): boolean {
   if (playDecision === null) {
+    if (performance.now() > LATE_MS) return (playDecision = false);
     try {
       playDecision = sessionStorage.getItem(SESSION_KEY) === null;
       if (playDecision) sessionStorage.setItem(SESSION_KEY, "1");

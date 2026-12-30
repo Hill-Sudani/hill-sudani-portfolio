@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import { mnistTrainingLoss, type Project } from "../data/projects";
+import { mnistTrainingLoss, qwenRuns, type Project } from "../data/projects";
 import { useMotionTokens } from "../hooks/useMotionTokens";
 
 /**
@@ -239,7 +239,7 @@ function QloraVisual() {
       <div className="rank-curve">
         {RANKS.map((rank, i) => (
           <div className="rank-col" key={rank.r}>
-            <strong>{rank.recovery.toFixed(1)}%</strong>
+            <strong>{rank.recovery.toFixed(1)}%</strong>{" "}
             <div className="rank-track">
               <motion.span
                 className="rank-fill"
@@ -247,17 +247,48 @@ function QloraVisual() {
                 variants={v.grow(i * 0.07)}
               />
             </div>
-            <small>{rank.r}</small>
+            {/* The space matters: without it the text reads "r=136,864". */}
+            <small>{rank.r}</small>{" "}
             <span className="rank-params">{rank.params}</span>
           </div>
         ))}
       </div>
       <motion.p className="evidence-note" variants={v.fade(0.34)}>
         Recovery is measured on validation loss against full fine-tuning. The
-        curve saturates almost immediately — a rank-1 adapter at 0.03% of the
-        model recovers 80%. Induction circuits survived every method: full
+        curve saturates almost immediately: a rank-1 adapter trains 0.03% of the
+        model and recovers 80%. Induction circuits survived every method: full
         0.9308 → 0.9645, LoRA 0.9316 → 0.9525, QLoRA 0.9084 → 0.9354.
       </motion.p>
+      <motion.div className="scale-runs" variants={v.fade(0.4)}>
+        <table>
+          <caption>Scaling up: 3B and 7B on a Tesla T4</caption>
+          <thead>
+            <tr>
+              <th scope="col">Run</th>
+              <th scope="col">Macro-F1</th>
+              <th scope="col">Peak memory</th>
+              <th scope="col">Per step</th>
+            </tr>
+          </thead>
+          <tbody>
+            {qwenRuns.map((run) => (
+              <tr key={`${run.model} ${run.method}`}>
+                <th scope="row">
+                  {run.model} {run.method}
+                </th>
+                <td>{run.f1}</td>
+                <td>{run.memory}</td>
+                <td>{run.step}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="evidence-note">
+          Six-class emotion classification, so these scores do not compare with
+          the GPT-2 perplexities. 3B is the mean of three seeds ± standard
+          deviation; 7B is one seed. Memory is peak allocated.
+        </p>
+      </motion.div>
     </Frame>
   );
 }
